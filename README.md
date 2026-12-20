@@ -24,6 +24,14 @@ Every lead and stats query is strictly scoped to the authenticated user (`curren
 | `GET` | `/stats/by-category` | SQL `GROUP BY` counts and deal values by category |
 | `GET` | `/stats/by-status` | SQL `GROUP BY` funnel counts across pipeline stages |
 
+## Backend Tests
+
+```bash
+python -m pytest -v --cov=backend --cov-report=term-missing
+```
+
+Latest run: **7 passed in 1.11s** with **94% backend coverage** (covering auth/refresh flows, CRUD validation, search/filter/pagination, strict cross-user `404` isolation, exact SQL `GROUP BY` aggregation checks, and idempotent seeding).
+
 ## Demo Seed
 
 ```bash
