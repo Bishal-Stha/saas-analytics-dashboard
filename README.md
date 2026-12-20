@@ -2,6 +2,17 @@
 
 A lightweight full-stack outreach CRM and analytics dashboard for tracking invented local-business leads. Built with FastAPI, SQLAlchemy 2.x, Argon2 + JWT auth, React, Vite, and Recharts.
 
+## Quick Start (Local Demo)
+
+```bash
+cp .env.example .env
+pip install -r requirements.txt
+cd frontend && pnpm install && cd ..
+./scripts/start_demo.sh
+```
+
+Then open `http://localhost:5173` and click **Fill demo credentials** to sign in as `demo@example.com` (`DemoPass123!`).
+
 ## API Endpoints
 
 Every lead and stats query is strictly scoped to the authenticated user (`current_user.id`). Accessing another user's lead returns `404`.
