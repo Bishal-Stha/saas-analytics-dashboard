@@ -32,6 +32,24 @@ python -m pytest -v --cov=backend --cov-report=term-missing
 
 Latest run: **7 passed in 1.11s** with **94% backend coverage** (covering auth/refresh flows, CRUD validation, search/filter/pagination, strict cross-user `404` isolation, exact SQL `GROUP BY` aggregation checks, and idempotent seeding).
 
+## Frontend
+
+Built with React 19, Vite 6, and Recharts (responsive down to 390px mobile width):
+
+- Auth screen with Sign In / Register tabs and a one-click **Fill demo credentials** helper
+- Protected app shell with collapsible mobile sidebar
+- Analytics Dashboard with 4 KPI cards, 3 SQL-backed Recharts charts (Trend area chart with `30d` / `90d` / `180d` selector, Pipeline by Status bar chart, Leads by Category donut chart), and recent activity table
+- Leads Directory with debounced search, status/category filters, pagination, Add/Edit modal with client-side validation, and Delete confirmation modal
+
+```bash
+cd frontend
+pnpm install
+pnpm run build
+pnpm run smoke
+```
+
+Latest production build: **built in 1.70s** (`dist/index.html` 0.42 kB, CSS 11.92 kB, JS 689.74 kB; smoke check passed).
+
 ## Demo Seed
 
 ```bash
