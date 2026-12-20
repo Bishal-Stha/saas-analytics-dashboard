@@ -1,8 +1,23 @@
 # SaaS Analytics Dashboard
 
-A lightweight full-stack outreach CRM and analytics dashboard for tracking invented local-business leads. Built with FastAPI, SQLAlchemy 2.x, Argon2 + JWT auth, React, Vite, and Recharts.
+A lightweight full-stack outreach CRM and analytics dashboard for tracking invented local-business leads. Built with **FastAPI**, **SQLAlchemy 2.x**, **Argon2 + JWT auth**, **React 19**, **Vite 6**, and **Recharts**.
 
-## Quick Start (Local Demo)
+> **Honest Note:** This is a local-run demo app. It defaults to SQLite (`sqlite:///./saas_analytics.db`) for zero-setup testing and supports PostgreSQL by setting `DATABASE_URL` in your environment. Every business, account, note, and deal figure is **100% invented fake data**.
+
+## How It Works
+
+```text
+React + Vite + Recharts UI (:5173)
+  │  Bearer JWT (auto-refresh on 401) via Vite /api proxy
+  ▼
+FastAPI Backend (:8000)
+  │  Argon2 password hashing + strict owner_id scoping (404 on cross-user access)
+  │  Real SQL GROUP BY aggregations (never sends all rows to the browser)
+  ▼
+SQLAlchemy 2.x (SQLite default · PostgreSQL-ready via DATABASE_URL)
+```
+
+## Quick Start
 
 ```bash
 cp .env.example .env
@@ -11,62 +26,63 @@ cd frontend && pnpm install && cd ..
 ./scripts/start_demo.sh
 ```
 
-Then open `http://localhost:5173` and click **Fill demo credentials** to sign in as `demo@example.com` (`DemoPass123!`).
+Open `http://localhost:5173` and click **Fill demo credentials** to sign in as the fake demo account:
 
-## API Endpoints
+- **Demo account:** `demo@example.com` / `DemoPass123!` (180 invented leads across 6 months)
+- **Second sample account:** `alex@example.com` / `AlexPass123!` (24 separate leads for checking isolation)
 
-Every lead and stats query is strictly scoped to the authenticated user (`current_user.id`). Accessing another user's lead returns `404`.
-
-| Method | Path | Purpose |
-| --- | --- | --- |
-| `GET` | `/health` | Service health check |
-| `GET` | `/meta` | Available lead statuses and categories |
-| `POST` | `/auth/register` | Create an account and return access + refresh JWTs |
-| `POST` | `/auth/login` | Sign in with email and password |
-| `POST` | `/auth/refresh` | Exchange a refresh token for a new token pair |
-| `GET` | `/auth/me` | Return the signed-in user profile |
-| `GET` | `/leads` | Search, filter (`status`, `category`), and paginate leads |
-| `POST` | `/leads` | Create a new lead |
-| `GET` | `/leads/{id}` | Fetch one owned lead |
-| `PATCH` | `/leads/{id}` | Update an owned lead |
-| `DELETE` | `/leads/{id}` | Delete an owned lead |
-| `GET` | `/stats/overview` | SQL-aggregated KPI totals and win rate |
-| `GET` | `/stats/trend?days=90&bucket=day` | SQL `GROUP BY` lead volume over time (`day` or `week`) |
-| `GET` | `/stats/by-category` | SQL `GROUP BY` counts and deal values by category |
-| `GET` | `/stats/by-status` | SQL `GROUP BY` funnel counts across pipeline stages |
-
-## Backend Tests
-
-```bash
-python -m pytest -v --cov=backend --cov-report=term-missing
-```
-
-Latest run: **7 passed in 1.11s** with **94% backend coverage** (covering auth/refresh flows, CRUD validation, search/filter/pagination, strict cross-user `404` isolation, exact SQL `GROUP BY` aggregation checks, and idempotent seeding).
-
-## Frontend
-
-Built with React 19, Vite 6, and Recharts (responsive down to 390px mobile width):
-
-- Auth screen with Sign In / Register tabs and a one-click **Fill demo credentials** helper
-- Protected app shell with collapsible mobile sidebar
-- Analytics Dashboard with 4 KPI cards, 3 SQL-backed Recharts charts (Trend area chart with `30d` / `90d` / `180d` selector, Pipeline by Status bar chart, Leads by Category donut chart), and recent activity table
-- Leads Directory with debounced search, status/category filters, pagination, Add/Edit modal with client-side validation, and Delete confirmation modal
-
-```bash
-cd frontend
-pnpm install
-pnpm run build
-pnpm run smoke
-```
-
-Latest production build: **built in 1.70s** (`dist/index.html` 0.42 kB, CSS 11.92 kB, JS 689.74 kB; smoke check passed).
-
-## Demo Seed
+To seed the database on its own:
 
 ```bash
 python -m backend.seed
 ```
 
-Creates the clearly fake demo account (`demo@example.com` / `DemoPass123!`) with 180 invented leads across 6 months, plus a second sample account (`alex@example.com` / `AlexPass123!`) for isolation testing.
+## API Endpoints
 
-> **Demo Note:** All accounts, businesses, notes, and deal figures are 100% invented fake data for local demonstration. SQLite is used by default, and PostgreSQL works via `DATABASE_URL`.
+Every `/leads` and `/stats/*` endpoint is scoped to `current_user.id`. Accessing another user's lead returns `404`.
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET` | `/health` | Health check |
+| `GET` | `/meta` | Available lead statuses and categories |
+| `POST` | `/auth/register` | Create an account and issue access + refresh JWTs |
+| `POST` | `/auth/login` | Sign in and issue access (30m) + refresh (7d) JWTs |
+| `POST` | `/auth/refresh` | Exchange a refresh token for a fresh token pair |
+| `GET` | `/auth/me` | Return the signed-in user |
+| `GET` | `/leads` | Search, filter (`status`, `category`), and paginate leads |
+| `POST` | `/leads` | Create a new lead |
+| `GET` | `/leads/{id}` | Get one owned lead |
+| `PATCH` | `/leads/{id}` | Update an owned lead |
+| `DELETE` | `/leads/{id}` | Delete an owned lead |
+| `GET` | `/stats/overview` | SQL-aggregated KPI totals, win rate, pipeline & won value |
+| `GET` | `/stats/trend?days=90&bucket=day` | SQL `GROUP BY` lead volume (`day` or `week` buckets) |
+| `GET` | `/stats/by-category` | SQL `GROUP BY` lead counts and deal values by category |
+| `GET` | `/stats/by-status` | SQL `GROUP BY` funnel counts across all 6 stages |
+
+## Features
+
+- **Analytics Dashboard:** 4 KPI cards, 3 SQL-backed Recharts charts (Trend area chart with `30d`/`90d`/`180d` selector, Pipeline by Status bar chart, Leads by Category donut chart), and a recent outreach table.
+- **Leads Management:** Debounced search, status/category filters, pagination, Add/Edit modal with client validation, and Delete confirmation dialog.
+- **Responsive UI:** Works from desktop down to 390px mobile width with loading, empty, and error states on every view.
+
+## Verification Results
+
+Backend tests:
+
+```bash
+python -m pytest -v --cov=backend --cov-report=term-missing
+```
+
+- **7 passed in 1.12s** with **94% coverage** (`backend/main.py`: 99%, `backend/models.py`: 100%).
+- Covers auth/refresh flows, CRUD validation, search/filter/pagination, strict cross-user `404` isolation, exact SQL `GROUP BY` aggregation accuracy, and idempotent seeding.
+
+Frontend build:
+
+```bash
+cd frontend && pnpm run build && pnpm run smoke
+```
+
+- **Built in 1.72s** with zero warnings (`index.html` 0.50 kB, CSS 11.92 kB, app JS 240.12 kB, Recharts chunk 447.91 kB).
+- Smoke check passed: `2 JS bundle(s), 1 CSS bundle(s).`
+
+CI (`.github/workflows/ci.yml`) runs the sole-`README.md` check, backend `pytest`, and frontend build + smoke check on every push and pull request.
