@@ -2,17 +2,34 @@
 
 A lightweight full-stack outreach CRM and analytics dashboard for tracking invented local-business leads. Built with FastAPI, SQLAlchemy 2.x, Argon2 + JWT auth, React, Vite, and Recharts.
 
-## What's Included So Far
+## API Endpoints
 
-- **Database layer** (`backend/database.py`): SQLAlchemy 2.x engine supporting SQLite by default and PostgreSQL via `DATABASE_URL`, with SQLite foreign-key enforcement.
-- **Data models** (`backend/models.py`): `users` and `leads` tables with indexes scoped by `owner_id`.
-- **Auth utilities** (`backend/auth.py`): Argon2 password hashing, 30-minute JWT access tokens, 7-day refresh tokens, and a `get_current_user` FastAPI dependency.
-- **Demo seed script** (`backend/seed.py`): Idempotently creates a fake demo account (`demo@example.com` / `DemoPass123!`) with 180 invented outreach leads spread over 6 months, plus a second sample account (`alex@example.com` / `AlexPass123!`) for isolation checks.
+Every lead and stats query is strictly scoped to the authenticated user (`current_user.id`). Accessing another user's lead returns `404`.
 
-## Seed the Demo Database
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET` | `/health` | Service health check |
+| `GET` | `/meta` | Available lead statuses and categories |
+| `POST` | `/auth/register` | Create an account and return access + refresh JWTs |
+| `POST` | `/auth/login` | Sign in with email and password |
+| `POST` | `/auth/refresh` | Exchange a refresh token for a new token pair |
+| `GET` | `/auth/me` | Return the signed-in user profile |
+| `GET` | `/leads` | Search, filter (`status`, `category`), and paginate leads |
+| `POST` | `/leads` | Create a new lead |
+| `GET` | `/leads/{id}` | Fetch one owned lead |
+| `PATCH` | `/leads/{id}` | Update an owned lead |
+| `DELETE` | `/leads/{id}` | Delete an owned lead |
+| `GET` | `/stats/overview` | SQL-aggregated KPI totals and win rate |
+| `GET` | `/stats/trend?days=90&bucket=day` | SQL `GROUP BY` lead volume over time (`day` or `week`) |
+| `GET` | `/stats/by-category` | SQL `GROUP BY` counts and deal values by category |
+| `GET` | `/stats/by-status` | SQL `GROUP BY` funnel counts across pipeline stages |
+
+## Demo Seed
 
 ```bash
 python -m backend.seed
 ```
 
-> **Demo Note:** All accounts, businesses, notes, and deal figures in this project are 100% invented fake data for local demonstration. SQLite is used by default, and PostgreSQL works via `DATABASE_URL`.
+Creates the clearly fake demo account (`demo@example.com` / `DemoPass123!`) with 180 invented leads across 6 months, plus a second sample account (`alex@example.com` / `AlexPass123!`) for isolation testing.
+
+> **Demo Note:** All accounts, businesses, notes, and deal figures are 100% invented fake data for local demonstration. SQLite is used by default, and PostgreSQL works via `DATABASE_URL`.
