@@ -24,6 +24,22 @@ export default function AuthScreen({ onAuthenticated }) {
     setError('');
   };
 
+  const enterAsDemo = async () => {
+    setMode('login');
+    setEmail(DEMO_EMAIL);
+    setPassword(DEMO_PASS);
+    setError('');
+    setSubmitting(true);
+    try {
+      const data = await api.login({ email: DEMO_EMAIL, password: DEMO_PASS });
+      onAuthenticated(data);
+    } catch (err) {
+      setError(err.message || 'Demo sign-in failed.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
@@ -157,12 +173,27 @@ export default function AuthScreen({ onAuthenticated }) {
 
         <div className="demo-box">
           <div className="demo-box-text">
-            <strong>Demo account only:</strong> 100% invented local-business leads for local
-            testing (seeded with <code>python -m backend.seed</code>).
+            <strong>Demo workspace:</strong> Preloaded with 180 invented local-business leads
+            across 6 months (<code>demo@example.com</code> / <code>DemoPass123!</code>).
           </div>
-          <button type="button" className="btn btn-secondary btn-sm" onClick={fillDemo}>
-            Fill demo credentials
-          </button>
+          <div className="demo-box-actions">
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              onClick={enterAsDemo}
+              disabled={submitting}
+            >
+              {submitting ? 'Entering…' : 'Enter as Demo User'}
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={fillDemo}
+              disabled={submitting}
+            >
+              Fill credentials
+            </button>
+          </div>
         </div>
       </div>
     </div>

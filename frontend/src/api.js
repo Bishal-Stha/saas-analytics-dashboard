@@ -1,7 +1,16 @@
+import {
+  activateFallbackDemoMode,
+  demoRequest,
+  isDemoModeActive,
+} from './demoBackend.js';
+
 const API_BASE = import.meta.env.VITE_API_URL || '/api';
+const HAS_EXPLICIT_API_URL = Boolean(import.meta.env.VITE_API_URL);
 
 const ACCESS_KEY = 'pulsecrm_access_token';
 const REFRESH_KEY = 'pulsecrm_refresh_token';
+
+export { isDemoModeActive };
 
 export function getStoredTokens() {
   return {
@@ -27,6 +36,17 @@ let refreshPromise = null;
 async function tryRefreshToken() {
   const { refreshToken } = getStoredTokens();
   if (!refreshToken) return false;
+
+  if (isDemoModeActive()) {
+    try {
+      const data = await demoRequest('/auth/refresh', { method: 'POST' }, { auth: false });
+      saveTokens(data.access_token, data.refresh_token);
+      return true;
+    } catch {
+      clearTokens();
+      return false;
+    }
+  }
 
   if (!refreshPromise) {
     refreshPromise = fetch(`${API_BASE}/auth/refresh`, {
@@ -64,6 +84,10 @@ export class ApiError extends Error {
 }
 
 export async function apiRequest(path, options = {}, { auth = true, retry = true } = {}) {
+  if (isDemoModeActive()) {
+    return demoRequest(path, options, { auth });
+  }
+
   const headers = { ...(options.headers || {}) };
   if (options.body && !headers['Content-Type']) {
     headers['Content-Type'] = 'application/json';
@@ -82,7 +106,20 @@ export async function apiRequest(path, options = {}, { auth = true, retry = true
       headers,
     });
   } catch {
+    if (!HAS_EXPLICIT_API_URL) {
+      activateFallbackDemoMode();
+      return demoRequest(path, options, { auth });
+    }
     throw new ApiError('Unable to reach the API server. Make sure the backend is running.', 0);
+  }
+
+  const contentType = res.headers.get('content-type') || '';
+  if (
+    !HAS_EXPLICIT_API_URL &&
+    (res.status >= 502 || (res.status === 500 && !contentType.includes('application/json')))
+  ) {
+    activateFallbackDemoMode();
+    return demoRequest(path, options, { auth });
   }
 
   if (res.status === 401 && auth && retry) {
@@ -97,7 +134,6 @@ export async function apiRequest(path, options = {}, { auth = true, retry = true
   }
 
   let data = null;
-  const contentType = res.headers.get('content-type') || '';
   if (contentType.includes('application/json')) {
     data = await res.json();
   }

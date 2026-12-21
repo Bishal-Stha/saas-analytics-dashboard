@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { api, clearTokens, getStoredTokens, saveTokens } from './api.js';
+import { api, clearTokens, getStoredTokens, isDemoModeActive, saveTokens } from './api.js';
 import AuthScreen from './components/AuthScreen.jsx';
 import DashboardView from './components/DashboardView.jsx';
 import LeadsView from './components/LeadsView.jsx';
@@ -120,6 +120,12 @@ export default function App() {
         </nav>
 
         <div className="sidebar-footer">
+          {isDemoModeActive() && (
+            <div className="demo-mode-pill" title="Data is persisted locally in your browser">
+              <span className="demo-mode-dot" aria-hidden="true" />
+              <span>Demo Mode (Browser Storage)</span>
+            </div>
+          )}
           <div className="user-chip">
             <div className="avatar">{getInitials(user.name)}</div>
             <div className="user-meta">
@@ -152,7 +158,9 @@ export default function App() {
             <h1 className="page-title">
               {activeView === 'dashboard' ? 'Analytics Dashboard' : 'Leads Management'}
             </h1>
-            <span className="page-badge">Demo data only</span>
+            <span className="page-badge">
+              {isDemoModeActive() ? 'Demo Mode (Browser Storage)' : 'Demo data only'}
+            </span>
           </div>
           <button
             type="button"

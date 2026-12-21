@@ -40,6 +40,7 @@ python -m backend.seed
 ## Live Demo & Deployment
 
 - **Live Frontend (Vercel):** https://saas-analytics-dashboard-ui.vercel.app
+- **Browser Demo Mode:** When `VITE_API_URL` is unset on a hosted domain (or if the local backend is unreachable), `frontend/src/demoBackend.js` automatically activates an in-browser `localStorage` backend seeded with `demo@example.com` / `DemoPass123!` and 180 leads across 6 months—supporting registration, login, CRUD, and live Recharts aggregations with zero `"Failed to fetch"` errors.
 - **Frontend API Config:** `frontend/src/api.js` reads `import.meta.env.VITE_API_URL` (falling back to `/api` for the local Vite dev proxy). When connecting the Vercel frontend to a hosted backend, set `VITE_API_URL` in Vercel Environment Variables to your backend's public URL (without a trailing slash) and redeploy.
 
 ### Deploy Backend on Render
