@@ -39,7 +39,7 @@ python -m backend.seed
 
 ## Live Demo & Deployment
 
-- **Live Frontend (Vercel):** https://frontend-kappa-wheat-63.vercel.app
+- **Live Frontend (Vercel):** https://saas-analytics-dashboard-ui.vercel.app
 - **Frontend API Config:** `frontend/src/api.js` reads `import.meta.env.VITE_API_URL` (falling back to `/api` for the local Vite dev proxy). When connecting the Vercel frontend to a hosted backend, set `VITE_API_URL` in Vercel Environment Variables to your backend's public URL (without a trailing slash) and redeploy.
 
 ### Deploy Backend on Render
@@ -47,7 +47,7 @@ python -m backend.seed
 This repo includes a `render.yaml` Blueprint that provisions a Python web service (`uvicorn backend.main:app --host 0.0.0.0 --port $PORT`, health check `/health`) and a managed PostgreSQL database (`DATABASE_URL` + auto-generated `JWT_SECRET_KEY`):
 
 1. Create a new **Blueprint** in Render pointing to this GitHub repository.
-2. Update `CORS_ORIGINS` on the Render web service to include your Vercel frontend URL (e.g. `https://frontend-kappa-wheat-63.vercel.app`).
+2. Update `CORS_ORIGINS` on the Render web service to include your Vercel frontend URL (e.g. `https://saas-analytics-dashboard-ui.vercel.app`).
 3. Copy the Render service URL into Vercel as `VITE_API_URL` and redeploy `frontend/`.
 
 ### Deploy Backend on Railway
